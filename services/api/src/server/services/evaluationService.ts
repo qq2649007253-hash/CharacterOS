@@ -1,7 +1,8 @@
 import type { Character } from '@characteros/contracts/character';
 import { characterRepository } from '@/server/repositories/characterRepository';
 import { evaluationRepository } from '@/server/repositories/evaluationRepository';
-import { buildOllamaMessages, ollamaService } from '@/server/services/ollamaService';
+import { llmService } from '@/server/services/llmProvider';
+import { buildOllamaMessages } from '@/server/services/ollamaService';
 import { terms } from '@/server/services/retrievalService';
 
 const knowledgeFor = (character: Character) => [{
@@ -12,7 +13,7 @@ const knowledgeFor = (character: Character) => [{
   title: '角色背景资料',
 }];
 
-const ask = (character: Character, input: string, signal?: AbortSignal) => ollamaService.completeText(
+const ask = (character: Character, input: string, signal?: AbortSignal) => llmService.completeText(
   character.model,
   buildOllamaMessages(character, {
     history: [{ content: input, role: 'user' }],

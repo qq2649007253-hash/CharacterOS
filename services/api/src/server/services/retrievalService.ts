@@ -1,7 +1,7 @@
 import type { RetrievedKnowledge } from '@characteros/contracts/knowledge';
 import { knowledgeRepository } from '@/server/repositories/knowledgeRepository';
 import { memoryRepository } from '@/server/repositories/memoryRepository';
-import { ollamaService } from '@/server/services/ollamaService';
+import { llmService } from '@/server/services/llmProvider';
 
 let embeddingUnavailableUntil = 0;
 
@@ -64,7 +64,7 @@ const hybridResults = async (characterId: string, query: string, limit: number, 
   if (!chunks.length) return [];
   try {
     const missing = chunks.filter((chunk) => !chunk.embeddingJson);
-    const { embeddings } = await ollamaService.embed([query, ...missing.map((chunk) => chunk.content)], undefined, signal);
+    const { embeddings } = await llmService.embed([query, ...missing.map((chunk) => chunk.content)], undefined, signal);
     const queryEmbedding = embeddings[0];
     missing.forEach((chunk, index) => knowledgeRepository.updateEmbedding(chunk.id, embeddings[index + 1]));
     const newlyEmbedded = new Map(missing.map((chunk, index) => [chunk.id, embeddings[index + 1]]));

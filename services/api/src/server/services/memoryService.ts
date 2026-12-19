@@ -1,6 +1,6 @@
 import type { Character } from '@characteros/contracts/character';
 import { memoryRepository, type MemoryKind } from '@/server/repositories/memoryRepository';
-import { ollamaService } from '@/server/services/ollamaService';
+import { llmService } from '@/server/services/llmProvider';
 
 const validKinds = new Set<MemoryKind>(['event', 'fact', 'preference', 'relationship']);
 
@@ -14,7 +14,7 @@ export const memoryService = {
       `${character.name}：${assistantContent}`,
     ].join('\n');
     try {
-      const raw = await ollamaService.complete(character.model, [{ content: prompt, role: 'user' }]);
+      const raw = await llmService.complete(character.model, [{ content: prompt, role: 'user' }]);
       const parsed = JSON.parse(raw) as { memories?: Array<{ confidence?: number; content?: string; kind?: string }> };
       const existing = memoryRepository.list(character.id).map((memory) => memory.content);
       for (const item of parsed.memories?.slice(0, 3) || []) {

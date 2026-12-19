@@ -1,6 +1,6 @@
 import type { Character } from '@characteros/contracts/character';
 import { toolDecisionSchema, type ToolName } from '@characteros/contracts/tool';
-import { ollamaService } from '@/server/services/ollamaService';
+import { llmService } from '@/server/services/llmProvider';
 import { toolService } from '@/server/services/toolService';
 
 const toolHintPattern = /便签|备忘|几点|时间|日期/;
@@ -36,7 +36,7 @@ export const toolPlannerService = {
       `用户输入：${content}`,
     ].join('\n');
     try {
-      const raw = await ollamaService.complete(character.model, [{ content: prompt, role: 'user' }], signal);
+      const raw = await llmService.complete(character.model, [{ content: prompt, role: 'user' }], signal);
       const parsed = toolDecisionSchema.safeParse(JSON.parse(raw));
       if (parsed.success) return parsed.data;
     } catch {}

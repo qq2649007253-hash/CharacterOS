@@ -6,8 +6,9 @@ import { characterRepository } from '@/server/repositories/characterRepository';
 import { conversationRepository } from '@/server/repositories/conversationRepository';
 import { knowledgeRepository } from '@/server/repositories/knowledgeRepository';
 import { memoryService } from '@/server/services/memoryService';
-import { ollamaService } from '@/server/services/ollamaService';
+import { llmService } from '@/server/services/llmProvider';
 import { createOllamaTextStream } from '@/server/services/ollamaTextStream';
+import { createOpenAITextStream } from '@/server/services/openaiTextStream';
 import { retrievalService } from '@/server/services/retrievalService';
 import { toolCallRepository } from '@/server/repositories/toolCallRepository';
 import { toolPlannerService } from '@/server/services/toolPlannerService';
@@ -98,12 +99,13 @@ export const POST = async (request: Request) => {
   }
 
   try {
-    const ollamaStream = await ollamaService.streamChat(
+    const { provider, stream: upstreamStream } = await llmService.streamChat(
       character,
       { history, knowledge, memories: relevantMemories, toolResults },
       request.signal,
     );
-    const textStream = createOllamaTextStream(ollamaStream, {
+    const createTextStream = provider === 'openai' ? createOpenAITextStream : createOllamaTextStream;
+    const textStream = createTextStream(upstreamStream, {
       signal: request.signal,
       async onComplete(assistantContent) {
         conversationRepository.addMessage(conversation.id, 'assistant', assistantContent, citationsJson);
